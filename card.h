@@ -21,14 +21,10 @@ void printCard(MonsterCard card);
 
 int validateCard(MonsterCard card);
 
-int atkBonus(char atkType[], char defType[]);
+int atkBonus(char atkType[], char defType[],MonsterCard card);
 
-int defBonus(char atkType[], char defType[]);
+int defBonus(char atkType[], char defType[],MonsterCard card);
 
-// adding this to quickly retreve atk of a card
-int getAtk(MonsterCard card);
 
-// adding this to retreve def of card
-int getDef(MonsterCard card);
 
 #endif
