@@ -1,30 +1,30 @@
-Wisp,100,100,Fire
-Phenonix,150,125,Fire
-Inferno,125,200,Fire
-Pyro,200,125,Fire
-Magmin,125,125,Fire
-Fire Wizard,300,300,Fire
-Fire Giant,500,500,Fire
-Ash Spawn,500,300,Fire
-Flame Demon,250,500,Fire
-Fire Wraith,500,500,Fire
-Polar Bear,200,200,Water
-Eskimo,150,150,Water
-Icecube,300,150,Water
-Chiller,125,300,Water
-Iceman,150,150,Water
-Frozen Warrior,100,100,Water
-Ice Wraith,500,150,Water
-Frost Troll,250,250,Water
-Snow leopard,100,150,Water
-Frost Wizard,300,300,Water
-Treeant,250,250,Grass
-Spriggan,250,250,Grass
-Frog King,300,500,Grass
-Bear,400,500,Grass
-Forest Elf,250,250,Grass
-Fox,100,100,Grass
-Spore Carrier,300,300,Grass
-Mooshroom,250,100,Grass
-Wolf,150,200,Grass
-Hagraven,250,350,Grass
+Wisp,700,300,Fire
+Phenonix,800,20,Fire
+Inferno,800,200,Fire
+Pyro,1000,125,Fire
+Magmin,800,400,Fire
+Fire Wizard,700,300,Fire
+Fire Giant,900,500,Fire
+Ash Spawn,1000,300,Fire
+Flame Demon,800,500,Fire
+Fire Wraith,1000,500,Fire
+Polar Bear,1100,200,Water
+Eskimo,1000,150,Water
+Icecube,1000,150,Water
+Chiller,700,300,Water
+Iceman,800,150,Water
+Frozen Warrior,1000,100,Water
+Ice Wraith,900,600,Water
+Frost Troll,1100,700,Water
+Snow leopard,900,150,Water
+Frost Wizard,900,300,Water
+Treeant,1000,400,Grass
+Spriggan,1000,400,Grass
+Frog King,1000,500,Grass
+Bear,1000,500,Grass
+Forest Elf,1100,500,Grass
+Fox,1000,350,Grass
+Spore Carrier,800,300,Grass
+Mooshroom,900,100,Grass
+Wolf,900,200,Grass
+Hagraven,800,550,Grass
