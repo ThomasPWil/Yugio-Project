@@ -1,0 +1,134 @@
+// this handles players running out of cards
+if((player1.hp <= 0 || player2.hp <= 0) || (player1.handCount <= 0 || player2.handCount <= 0))
+{
+  battleEnded = true;
+}
+
+// remove at index now checks if deck isnt empty before we draw
+void removeAtIndex(MonsterCard hand[5], Player *player, int index)
+{
+  for(int i = index; i < player->handCount - 1; i++) 
+  {
+    player->hand[i] = player->hand[i + 1];
+  }
+  player->handCount--;
+  // if deck top is zero then we don't have cards to draw 
+  if(player->deck.top > 0)
+  {
+    drawCard(player);
+  }
+  
+}
+
+// display turn menu dynamically responds to amount of cards in hand
+int displayTurnMenu(MonsterCard hand[5], Player *player)
+{
+  int choice = 0;
+
+  while (choice != 1 && choice != 2)
+  {
+    printf("%s's turn \n \n",player->name);
+    // print hand 
+    for(int i = 0; i < player->handCount; i++)
+    {
+     printf("%s %d %d %s \n", player->hand[i].name, player->hand[i].atk, player->hand[i].def,  player->hand[i].type);
+    }
+    
+    printf("choose a number (1-2) 1 to activate an attack card \n");
+    printf("2 to activate a defense card \n");
+    scanf("%d" , &choice);
+
+    if(choice != 1 && choice != 2)
+    {
+      printf("invalid choice");
+    }
+    printf("\n");
+
+  }
+  
+  if(choice == 1)
+  {
+    int atkChoice = 0;
+    while(atkChoice < 1 || atkChoice > player->handCount)
+    {
+      printf("choose an attack card to activate (1-%d)\n",  player->handCount);
+      printf("player hand: %d \n", player->handCount);
+
+     // display list of cards in hand
+     for(int i = 0; i < player->handCount; i++)
+     {
+      printf("%s %d %d %s \n", player->hand[i].name, player->hand[i].atk, player->hand[i].def,  player->hand[i].type);
+     }
+     printf("\n");
+
+      if(scanf("%d", &atkChoice) != 1)
+      {
+        int c;
+
+        while((c = getchar()) != '\n' && c != EOF);
+
+        if(c == EOF)
+          return 0;
+
+        atkChoice = 0;
+      }
+      
+     if(atkChoice < 0 || atkChoice > player->handCount)
+     {
+       printf("invalid selection try again\n");
+       printf("%s's turn \n \n",player->name);
+     }
+  
+    
+    }
+     atkChoice--;
+     enqueue(&player->atkQueue, player->hand[atkChoice]);
+     removeAtIndex(player->hand, player, atkChoice);
+
+     return choice;
+   
+  }
+  else if(choice == 2)
+  {
+    // display list of cards in hand
+    int defChoice = 0;
+
+    while(defChoice < 1 || defChoice > player->handCount)
+    {
+      printf("choose a defense card to activate (1-%d)\n",  player->handCount);
+      printf("player hand: %d \n", player->handCount);
+
+      for(int i = 0; i < player->handCount; i++)
+      {
+       printf("%s %d %d %s \n", player->hand[i].name, player->hand[i].atk, player->hand[i].def, player->hand[i].type);
+      }
+      
+      if(scanf("%d", &defChoice) != 1)
+      {
+        int c;
+
+        while((c = getchar()) != '\n' && c != EOF);
+
+        if(c == EOF)
+          return 0;
+
+        defChoice = 0;
+      }
+      
+      if(defChoice < 0 || defChoice > player->handCount)
+      {
+       printf("invalid selection try again\n");
+       printf("%s's turn \n \n",player->name);
+      }
+    }
+    
+    defChoice--;
+    enqueue(&player->defQueue, player->hand[defChoice]);
+    removeAtIndex(player->hand, player, defChoice);
+    return choice;
+    
+  }
+  else
+  {
+    printf("invalid choice \n \n");
+  }
