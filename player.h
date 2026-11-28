@@ -1,6 +1,3 @@
-#ifndef PLAYER_H
-#define PLAYER_H
-
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -54,12 +51,7 @@ void populateDeck(Deck *deck);
 void createPlayers();
 
 
-
-
-
 // player structs to be created in player.c
 extern Player player1;
 extern Player player2;
 
-
-#endif
