@@ -1,28 +1,51 @@
+#include "card.h"
+#include "player.h"
 #include "battle.h"
+#include "player.h"
 
 int rounds = 0;
+bool p1First;
+bool p2First;
+
+int p1Choice; // use these to figure out if which we should attack scenario we should play
+int p2Choice; // use these to figure out if which we should attack scenario we should play
 
 
-void printBattleData(Game *game)
+void printBattleData()
 {
-  printf("%s current life points: %d \n" , game->p1.name, game->p1.hp);
-  printf("%s current life points: %d \n \n" , game->p2.name, game->p2.hp);
+  printf("%s current life points: %d \n" , player1.name, player1.hp);
+  printf("%s current life points: %d \n \n" , player2.name, player2.hp);
   rounds++;
   
 }
 
-int coinFlip() {
+void printActivation(Player *player, Queue *q)
+{
+  if(!isEmpty(q))
+  {
+    MonsterCard card = q->cards[q->front];
+
+    printf("%s activates %s atk %d def %d \n", player->name,card.name, card.atk, card.def);
+  }
+}
+
+void coinFlip()
+{
   srand(time(NULL));
+  int p1num = 1;
+  int p2num = 2;
 
   int randNum = (rand() % 2) + 1;
 
-  if(randNum == 1) {
+  if(randNum == 1)
+  {
     printf("num was 1 player 1 goes first \n \n \n");
-    return 1;
+    p1First = true;
   }
-  else {
+  else if(randNum == 2)
+  {
     printf("num was 2 player 2 goes first \n \n \n");
-    return 2;
+    p2First = true;
   }
 }
 
@@ -33,71 +56,62 @@ void LPCalculations(int *currLP, int damage)
 }
 
 // use this if we have one attcker and other is defensive
-int getDamage1Atk(int atk, int def, Player *player, Game *game)
+int getDamage1Atk(int atk, int def, Player *player)
 {
-
   // need to check for type bonuses calcualtions
   int damage = atk - def;
   if(damage < 0)
   {
-    damage = 0;
-    return 0;
-  }
-  
-  if(!isEmpty(&game->p1.atkQueue))
-  {
-    printf("Player 1 activates %s \n", game->p1.atkQueue.cards[game->p1.atkQueue.front].name);
+   damage = 0;
   }
 
-  if(!isEmpty(&game->p1.defQueue))
-  {
-    printf("Player 1 activates %s \n", game->p1.defQueue.cards[game->p1.defQueue.front].name);
-  }
-  
-  if(!isEmpty(&game->p2.atkQueue))
-  {
-    printf("player2 activates %s \n", player2.atkQueue.cards[player2.atkQueue.front].name);
-  }
+   if(!isEmpty(&player1.atkQueue) && !isEmpty(&player2.defQueue))
+   {
+      printActivation(&player1, &player1.atkQueue);
+      printActivation(&player2, &player2.defQueue);
+      printf("%s attacks %s\n",
+      player1.atkQueue.cards[player1.atkQueue.front].name,
+      player2.defQueue.cards[player2.defQueue.front].name);
+   }
+   else if(!isEmpty(&player2.atkQueue) && !isEmpty(&player1.defQueue))
+   {
+      printActivation(&player1, &player1.defQueue);
+      printActivation(&player2, &player2.atkQueue);
+      printf("%s attacks %s\n",
+      player2.atkQueue.cards[player2.atkQueue.front].name,
+      player1.defQueue.cards[player1.defQueue.front].name);
+   }
 
-  if(!isEmpty(&game->p2.defQueue))
-  {
-    printf("player2 activates %s \n", player2.defQueue.cards[player2.defQueue.front].name);
-  }
- 
-
-  if(game->firstPlayer == 1)
-  {
-    printf("%s attacks %s \n", game->p1.atkQueue.cards[game->p1.atkQueue.front].name,  player2.atkQueue.cards[player2.atkQueue.front].name);
-  }
-  else if(game->firstPlayer == 2)
-  {
-    printf("%s attacks %s \n", player2.atkQueue.cards[player2.atkQueue.front].name,  game->p1.atkQueue.cards[game->p1.atkQueue.front].name);
-  }
-
-  printf("damage dealt: %d to %s \n", atk - def, player->name);
+  printf("damage dealt: %d to %s \n", damage, player->name);
   LPCalculations(&player->hp,damage);
   printBattleData();
   return damage;
 }
 
 // use if we have 2 attackers
-int getDamage2Atk(int atk1,int atk2, Game *game)
+int getDamage2Atk(int atk1,int atk2)
 {
   int damage = 0;
- 
+
+  if(p1First == true)
+  {
+    printActivation(&player1, &player1.atkQueue);
+    printActivation(&player2, &player2.atkQueue);
+    printf("%s attacks %s \n", player1.atkQueue.cards[player1.atkQueue.front].name,  player2.atkQueue.cards[player2.atkQueue.front].name);
+  }
+  else if(p2First == true)
+  {
+    printActivation(&player1, &player1.atkQueue);
+    printActivation(&player2, &player2.atkQueue);
+    printf("%s attacks %s \n", player2.atkQueue.cards[player2.atkQueue.front].name,  player1.atkQueue.cards[player1.atkQueue.front].name);
+  }
+  
   if(atk1 > atk2)
   {
     // need to check for type bonuses
     damage = atk1 - atk2;
     LPCalculations(&player2.hp,damage);
-    if(game->firstPlayer == 1)
-    {
-      printf("%s attacks %s \n", game->p1.atkQueue.cards[game->p1.atkQueue.front].name,  player2.atkQueue.cards[player2.atkQueue.front].name);
-    }
-    else if(game->firstPlayer == 2)
-    {
-      printf("%s attacks %s \n", player2.atkQueue.cards[player2.atkQueue.front].name,  player2.atkQueue.cards[player2.atkQueue.front].name);
-    }
+   
     printf("damage dealt to player 2: %d\n", damage);
     printBattleData();
     
@@ -107,24 +121,17 @@ int getDamage2Atk(int atk1,int atk2, Game *game)
   else if(atk2 > atk1)
   {
     damage = atk2 - atk1;
-    LPCalculations(&game->p1.hp,damage);
+    LPCalculations(&player1.hp,damage);
 
-    if(game->firstPlayer == 1)
-    {
-      printf("%s attacks %s \n", game->p1.atkQueue.cards[game->p1.atkQueue.front].name,  player2.atkQueue.cards[player2.atkQueue.front].name);
-    }
-    else if(game->firstPlayer == 2)
-    {
-      printf("%s attacks %s \n", player2.atkQueue.cards[player2.atkQueue.front].name,  player2.atkQueue.cards[player2.atkQueue.front].name);
-    }
-   
     printf("damage dealt to player 1: %d \n", damage);
     printBattleData();
     return damage;
   }
   else if(atk1 == atk2)
   {
-    printf("Both cards have similar attacks so no neither player talkes damage \n");
+    printf("%s attacks %s \n", player2.atkQueue.cards[player2.atkQueue.front].name,  player1.atkQueue.cards[player1.atkQueue.front].name);
+    printf("Both cards have the same attack so no neither player talkes damage \n");
+    printBattleData();
     return 0;
   }
 }
@@ -136,7 +143,12 @@ void removeAtIndex(MonsterCard hand[5], Player *player, int index)
     player->hand[i] = player->hand[i + 1];
   }
   player->handCount--;
-  drawCard(player);
+  // if deck top is zero then we don't have cards to draw 
+  if(player->deck.top > 0)
+  {
+    drawCard(player);
+  }
+  
 }
 
 void removeBattleCards(Queue *q)
@@ -147,76 +159,128 @@ void removeBattleCards(Queue *q)
   }
 }
 
-void endBattle(Game *game)
+void endBattle()
 {
-  if(game->p1.hp <= 0)
+  if(player1.hp <= 0)
   {
     printf("player2 wins!\n");
   }
-  else if(game->p2.hp <= 0 )
+  else if(player2.hp <= 0 )
   {
-    printf("player 1 wins!\n");
+    printf("player1 wins!\n");
   }
-  else if(game->p1.deck.top == 0 && game->p2.deck.top == 0)
+  else if(player1.deck.top == 0 && player2.deck.top == 0)
   {
     // draw condition occurs when both players run out of cards
     printf("draw! \n");
   }
+  
+  //printf("player1 life points %d", p1_hp);
+  //printf("player2 life points %d", p2_hp);
   printf("rounds played: %d \n", rounds);
 }
 
 int displayTurnMenu(MonsterCard hand[5], Player *player)
 {
-  printf("%s's turn \n \n",player->name);
-  // print hand 
-  for(int i = 0; i < player->handCount; i++)
-  {
-    printf("%s %d %d %s \n", player->hand[i].name, player->hand[i].atk, player->hand[i].def,  player->hand[i].type);
-  }
-
   int choice = 0;
-  printf("choose a number (1-2) 1 to activate an attack card \n");
-  printf("2 to activate a defense card \n");
-  scanf("%d" , &choice);
-  printf("\n");
 
-  if(choice == 1)
+  while (choice != 1 && choice != 2)
   {
-    printf("choose an attack card to activate (1-5)\n");
-    printf("player hand: %d \n", player->handCount);
-
-    // display list of cards in hand
+    printf("%s's turn \n \n",player->name);
+    // print hand 
     for(int i = 0; i < player->handCount; i++)
     {
-      printf("%s %d %d %s \n", player->hand[i].name, player->hand[i].atk, player->hand[i].def,  player->hand[i].type);
+     printf("%s %d %d %s \n", player->hand[i].name, player->hand[i].atk, player->hand[i].def,  player->hand[i].type);
     }
-
-    int atkChoice = 0;
-    scanf("%d", &atkChoice);
-    atkChoice--;
     
-    if(atkChoice >= 0 && atkChoice < 5)
+    printf("choose a number (1-2) 1 to activate an attack card \n");
+    printf("2 to activate a defense card \n");
+    scanf("%d" , &choice);
+
+    if(choice != 1 && choice != 2)
     {
-      enqueue(&player->atkQueue, player->hand[atkChoice]);
-      removeAtIndex(player->hand, player, atkChoice);
+      printf("invalid choice");
     }
-    else
-    {
-      printf("invalid selection try again\n");
-    }
+    printf("\n");
+
+  }
   
-    return choice;
+  if(choice == 1)
+  {
+    int atkChoice = 0;
+    while(atkChoice < 1 || atkChoice > player->handCount)
+    {
+      printf("choose an attack card to activate (1-%d)\n",  player->handCount);
+      printf("player hand: %d \n", player->handCount);
+
+     // display list of cards in hand
+     for(int i = 0; i < player->handCount; i++)
+     {
+      printf("%s %d %d %s \n", player->hand[i].name, player->hand[i].atk, player->hand[i].def,  player->hand[i].type);
+     }
+     printf("\n");
+
+      if(scanf("%d", &atkChoice) != 1)
+      {
+        int c;
+
+        while((c = getchar()) != '\n' && c != EOF);
+
+        if(c == EOF)
+          return 0;
+
+        atkChoice = 0;
+      }
+      
+     if(atkChoice < 0 || atkChoice > player->handCount)
+     {
+       printf("invalid selection try again\n");
+       printf("%s's turn \n \n",player->name);
+     }
+  
+    
+    }
+     atkChoice--;
+     enqueue(&player->atkQueue, player->hand[atkChoice]);
+     removeAtIndex(player->hand, player, atkChoice);
+
+     return choice;
+   
   }
   else if(choice == 2)
   {
-    printf("choose a defense card to activate\n");
     // display list of cards in hand
     int defChoice = 0;
-    for(int i = 0; i < player->handCount; i++)
+
+    while(defChoice < 1 || defChoice > player->handCount)
     {
-      printf("%s %d %d \n", player->hand[i].name, player->hand[i].atk, player->hand[i].def);
+      printf("choose a defense card to activate (1-%d)\n",  player->handCount);
+      printf("player hand: %d \n", player->handCount);
+
+      for(int i = 0; i < player->handCount; i++)
+      {
+       printf("%s %d %d %s \n", player->hand[i].name, player->hand[i].atk, player->hand[i].def, player->hand[i].type);
+      }
+      
+      if(scanf("%d", &defChoice) != 1)
+      {
+        int c;
+
+        while((c = getchar()) != '\n' && c != EOF);
+
+        if(c == EOF)
+          return 0;
+
+        defChoice = 0;
+      }
+      
+      if(defChoice < 0 || defChoice > player->handCount)
+      {
+       printf("invalid selection try again\n");
+       printf("%s's turn \n \n",player->name);
+      }
     }
-    scanf("%d", &defChoice);
+    
     defChoice--;
     enqueue(&player->defQueue, player->hand[defChoice]);
     removeAtIndex(player->hand, player, defChoice);
@@ -225,6 +289,9 @@ int displayTurnMenu(MonsterCard hand[5], Player *player)
   }
   else
   {
-    //printf("test");
+    printf("invalid choice \n \n");
   }
 }
+
+
+
