@@ -17,11 +17,14 @@ void printCard(MonsterCard card) {
     strcpy(nameCap, card.name);
 
     int i = 0;
+
     nameCap[i] = toupper((unsigned char)nameCap[i]);
+
     while(nameCap[i]) {
         nameCap[i] = toupper((unsigned char)nameCap[i]);
         i++;
     }
+    
     printf("NAME: %s\n", nameCap);
     printf("ATK: %d\n", card.atk);
     printf("DEF: %d\n", card.def);
@@ -33,10 +36,13 @@ void printCard(MonsterCard card) {
 int validateCard(MonsterCard card) {
     if (strlen(card.name) == 0)
         return 0;
+
     if (card.atk < 0)
         return 0;
+
     if (card.def < 0)
         return 0;
+
     if (strlen(card.type) == 0)
         return 0;
 
@@ -48,11 +54,8 @@ int atkBonus(char atkType[], char defType[], MonsterCard card)
     // will have 3 types fire,water and grass
 
     //if strong against a type it does double damage
-    if((strcmp(atkType, "Fire") == 0 && strcmp(defType, "Grass") == 0) || (strcmp(atkType, "Water") == 0 && strcmp(defType, "Fire") == 0) 
-    || (strcmp(atkType, "Grass") == 0 && strcmp(defType, "Water") == 0))
-    {
+    if((strcmp(atkType, "Fire") == 0 && strcmp(defType, "Grass") == 0) || (strcmp(atkType, "Water") == 0 && strcmp(defType, "Fire") == 0) || (strcmp(atkType, "Grass") == 0 && strcmp(defType, "Water") == 0))
       return card.atk *= 2;
-    }
 
     return card.atk *= 1;
     
@@ -61,11 +64,8 @@ int atkBonus(char atkType[], char defType[], MonsterCard card)
 int defBonus(char atkType[], char defType[], MonsterCard card)
 {
     
-    if((strcmp(atkType, "Fire") == 0 && strcmp(defType, "Water") == 0) || strcmp(atkType, "Water") == 0 && strcmp(defType, "Grass") == 0
-       || strcmp(atkType, "Grass") == 0 && strcmp(defType, "Fire") == 0)
-    {
+    if((strcmp(atkType, "Fire") == 0 && strcmp(defType, "Water") == 0) || (strcmp(atkType, "Water") == 0 && strcmp(defType, "Grass") == 0) || (strcmp(atkType, "Grass") == 0 && strcmp(defType, "Fire") == 0))
       return card.def *= 2;
-    }
 
    return card.def;
 }
