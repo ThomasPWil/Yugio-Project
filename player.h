@@ -1,3 +1,6 @@
+#ifndef PLAYER_H
+#define PLAYER_H
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -5,11 +8,13 @@
 
 typedef struct Deck{
   MonsterCard cards[30];
+  
   int top;
 }Deck;
 
 typedef struct Queue {
   MonsterCard cards[30];
+
   int front;
   int rear;
   int size;
@@ -44,14 +49,12 @@ void queueHand(Player *player);
 
 void drawCard(Player *player);
 
-int handleCardFile();
+int handleCardFile(MonsterCard cardArr[60]);
 
-void populateDeck(Deck *deck);
+void populateDeck(Deck *deck, MonsterCard cardArr[60]);
 
-void createPlayers();
+void createPlayers(Player *player1, Player *player2);
 
 
-// player structs to be created in player.c
-extern Player player1;
-extern Player player2;
+#endif
 
