@@ -1,20 +1,6 @@
 #include "player.h"
 #include "card.h"
-
-Player player1;
-Player player2;
-
-int p1_hp = 8000;
-int p2_hp = 8000;
-
-int deckTotal = 30;
-
-Deck deck_p1;
-Deck deck_p2;
-
-FILE *cards;
-
-MonsterCard cardArr[60] = {};
+#include <string.h>
 
 Queue *createQueue() { //creates and initializes queue
     Queue *newQueue = malloc(sizeof(Queue));
@@ -32,7 +18,7 @@ Queue *createQueue() { //creates and initializes queue
 }
 
 int isEmpty(Queue *q) { //checks if a queue is empty
-    return q->size == 0;
+    return q == NULL || q->size == 0;
 }
 
 int isFull(Queue *q) { //checks if a queue is full
@@ -40,6 +26,7 @@ int isFull(Queue *q) { //checks if a queue is full
 }
 
 void enqueue(Queue* q, MonsterCard card) {
+    if (q == NULL) return;
     if (q->size == 30) {
         printf("Queue is full!\n");
         return;
@@ -51,7 +38,8 @@ void enqueue(Queue* q, MonsterCard card) {
 }
 
 MonsterCard dequeue(Queue *q) {
-    MonsterCard card;
+    MonsterCard card = {0};
+    if(q == NULL) return card;
 
     if(q->size == 0) {
         printf("Queue is empty!\n");
@@ -66,6 +54,7 @@ MonsterCard dequeue(Queue *q) {
 }
 
 void queueHand(Player *player) {
+  if(player == NULL) return;
   // draw 5 cards into player 1 and player 2 hands
   // move cards from deck array into hand array
    
@@ -79,16 +68,16 @@ void queueHand(Player *player) {
 
 void drawCard(Player *player)
 { 
+  if(player == NULL || player->deck.top <= 0 || player->handCount >= 5) return;
   player->deck.top--;
   player->hand[player->handCount] = player->deck.cards[player->deck.top];
   player->handCount++;
 
 }
 
-int handleCardFile() {
-  cards = fopen("cards.txt", "r");
-  char buffer[100];
-
+int handleCardFile(MonsterCard cardArr[60]) {
+  if(cardArr == NULL) return 0;
+  FILE *cards = fopen("cards.txt", "r");
   char name[100];
   int attack;
   int defense;
@@ -111,9 +100,10 @@ int handleCardFile() {
     return curr;
 }
 
-void populateDeck(Deck *deck)
+void populateDeck(Deck *deck, MonsterCard cardArr[60])
 {
-  int numCards = handleCardFile();
+  if(deck == NULL || cardArr == NULL) return;
+  int numCards = handleCardFile(cardArr);
   // use for loop and have an array of cards
   for(int i = 0; i < numCards; i++)
   {
@@ -132,25 +122,43 @@ void populateDeck(Deck *deck)
   deck->top = numCards;
 }
 
-void createPlayers()
+void createPlayers(Player *player1, Player *player2)
 {
-  player1 = (Player){"Player 1",p1_hp, deck_p1};
-  player2 = (Player){"Player 2",p2_hp,deck_p2};
-  player1.atkQueue = *createQueue();
-  player1.defQueue = *createQueue();
-
-  player2.atkQueue = *createQueue();
-  player2.defQueue = *createQueue();
-
-  queueHand(&player1);
-  queueHand(&player2);
+  if(player1 == NULL || player2 == NULL)
+    return;
+  
+  memset(player1, 0, sizeof(*player1));
+  
+  memset(player2, 0, sizeof(*player2));
+  
+  strcpy(player1->name, "Player 1");
+  strcpy(player2->name, "Player 2");
+  
+  player1->hp = 8000;
+  player2->hp = 8000;
+  
+  Queue *p1Atk = createQueue();
+  Queue *p1Def = createQueue();
+  
+  Queue *p2Atk = createQueue();
+  Queue *p2Def = createQueue();
+  
+  if(p1Atk == NULL || p1Def == NULL || p2Atk == NULL || p2Def == NULL) {
+    free(p1Atk);
+    free(p1Def);
+    free(p2Atk);
+    free(p2Def);
+    printf("Could not initialize player queues.\n");
+    return;
+  }
+  
+  player1->atkQueue = *p1Atk;
+  player1->defQueue = *p1Def;
+  player2->atkQueue = *p2Atk;
+  player2->defQueue = *p2Def;
+  
+  free(p1Atk);
+  free(p1Def);
+  free(p2Atk);
+  free(p2Def);
 }
-
-
-
-
-
-
-
-
-
