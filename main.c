@@ -38,7 +38,7 @@ void handleInput(int userChoice, Player *player1, Player *player2, MonsterCard c
 
   switch(userChoice) {
     case 1:
-      printf(" players have been created \n");
+      printf("players have been created \n \n");
       createPlayers(player1, player2);
       playersCreated = true; 
     break;
