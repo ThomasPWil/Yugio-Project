@@ -21,9 +21,9 @@ void printCard(MonsterCard card);
 
 int validateCard(MonsterCard card);
 
-int atkBonus(char atkType[], char defType[],MonsterCard card);
+int atkBonus(char atkType[], char defType[], MonsterCard card);
 
-int defBonus(char atkType[], char defType[],MonsterCard card);
+int defBonus(char atkType[], char defType[], MonsterCard card);
 
 
 
